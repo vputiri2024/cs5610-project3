@@ -14,12 +14,19 @@
   --warden-navy: #1f4e79;
   --warden-navy-dark: #163755;
   --warden-navy-light: #edf1f4;
-  --warden-accent: #ec7b13;
-  --warden-accent-hover: #f08a2c;
+  --warden-accent: #b35e0f;
+  --warden-accent-hover: #9e530d;
   --warden-text: #1e2329;
   --warden-muted: #5c6670;
   --warden-bg: #f6f7f9;
   --warden-surface: #e4eaef;
+  --warden-red: #aa2c3b;
+  --warden-red-dark: #9025320;
+  --bs-danger: var(--warden-red);
+  --bs-danger-rgb: 170, 44, 59;
+  --bs-danger-text-emphasis: #6e1d26;
+  --bs-danger-bg-subtle: #f5e6e7;
+  --bs-danger-border-subtle: #e1b5ba;
   --bs-primary: var(--warden-navy);
   --bs-primary-rgb: 31, 78, 121;
   --bs-body-color: var(--warden-text);
@@ -91,6 +98,41 @@ h6,
   --bs-btn-hover-border-color: var(--warden-muted);
   --bs-btn-active-bg: var(--warden-muted);
   --bs-btn-active-border-color: var(--warden-muted);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--warden-red);
+  --bs-btn-border-color: var(--warden-red);
+  --bs-btn-hover-bg: var(--warden-red-dark);
+  --bs-btn-hover-border-color: var(--warden-red-dark);
+  --bs-btn-active-bg: var(--warden-red-dark);
+  --bs-btn-active-border-color: var(--warden-red-dark);
+  --bs-btn-focus-shadow-rgb: 170, 44, 59;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--warden-red);
+  --bs-btn-border-color: var(--warden-red);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--warden-red-dark);
+  --bs-btn-hover-border-color: var(--warden-red);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--warden-red-dark);
+  --bs-btn-active-border-color: var(--warden-red-dark);
+  --bs-btn-focus-shadow-rgb: 170, 44, 59;
+}
+
+.btn-accent {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--warden-accent);
+  --bs-btn-border-color: var(--warden-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--warden-accent-hover);
+  --bs-btn-hover-border-color: var(--warden-accent-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--warden-accent-hover);
+  --bs-btn-active-border-color: var(--warden-accent-hover);
+  --bs-btn-focus-shadow-rgb: 179, 94, 15;
 }
 
 .warden-surface {

@@ -76,7 +76,7 @@ export default function IssuesPage() {
     <>
       <section className="d-flex justify-content-between align-items-center">
         <h1>Known Issues</h1>
-        <Link to="/issues/new" className="btn btn-secondary">
+        <Link to="/issues/new" className="btn btn-accent">
           + New Issue
         </Link>
       </section>
