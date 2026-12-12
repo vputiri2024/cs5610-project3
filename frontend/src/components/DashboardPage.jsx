@@ -41,7 +41,7 @@ export default function DashboardPage() {
           {RANGES.map(([value, label]) => (
             <Button
               key={value}
-              variant="outline-dark"
+              variant="outline-primary"
               active={range === value}
               aria-pressed={range === value}
               onClick={() => choose({ range: value })}

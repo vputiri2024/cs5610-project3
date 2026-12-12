@@ -168,7 +168,7 @@ export default function IssuesPage() {
           <button
             id="previous"
             type="button"
-            className="btn btn-outline-primary"
+            className="btn btn-outline-secondary"
             disabled={page === 1}
             onClick={() => setPage(page - 1)}
           >
@@ -177,7 +177,7 @@ export default function IssuesPage() {
           <button
             id="next"
             type="button"
-            className="btn btn-outline-primary"
+            className="btn btn-outline-secondary"
             disabled={!data || last >= data.total}
             onClick={() => setPage(page + 1)}
           >

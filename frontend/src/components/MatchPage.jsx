@@ -44,18 +44,14 @@ export default function MatchPage() {
               onChange={(e) => setErrorText(e.target.value)}
             ></textarea>
             <div className="d-flex flex-wrap pt-3 gap-2">
-              <button
-                id="create"
-                type="submit"
-                className="btn btn-outline-light"
-              >
+              <button id="create" type="submit" className="btn btn-primary">
                 Find Matches
               </button>
 
               <button
                 id="cancel"
                 type="button"
-                className="btn btn-outline-light"
+                className="btn btn-outline-secondary"
                 onClick={clearSearch}
               >
                 Clear

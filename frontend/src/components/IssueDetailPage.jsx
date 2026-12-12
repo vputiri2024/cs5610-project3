@@ -153,7 +153,7 @@ export default function IssueDetailPage() {
                 </select>
 
                 <div className="pt-3 d-flex justify-content-end">
-                  <button type="submit" className="btn btn-dark">
+                  <button type="submit" className="btn btn-primary">
                     Provide Update
                   </button>
                 </div>

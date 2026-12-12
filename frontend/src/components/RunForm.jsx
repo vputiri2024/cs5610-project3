@@ -204,7 +204,7 @@ export default function RunForm() {
           </Alert>
         )}
         <div className="d-flex gap-2 mt-4">
-          <Button type="submit" variant="dark" disabled={saving}>
+          <Button type="submit" variant="primary" disabled={saving}>
             Save run
           </Button>
           <Button

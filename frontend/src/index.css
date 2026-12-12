@@ -27,7 +27,7 @@
   --bs-link-color-rgb: 31, 78, 121;
   --bs-link-hover-color-rgb: 22, 55, 85;
   --bs-body-font-family: "IBM Plex Sans", system-ui, sans-serif;
-  --bs-font-monospace: "IBM Plex Mono", ui-monospace. monospace;
+  --bs-font-monospace: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 body {
@@ -35,6 +35,22 @@ body {
   font-family: var(--bs-body-font-family);
   color: var(--warden-text);
   background-color: var(--warden-bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  font-family: "IBM Plex Sans", Georgia, serif;
+  font-weight: 500;
 }
 
 .btn-primary {
@@ -53,6 +69,18 @@ body {
   --bs-btn-hover-border-color: #4a525a;
   --bs-btn-active-bg: #4a525a;
   --bs-btn-active-border-color: #4a525a;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--warden-navy);
+  --bs-btn-border-color: var(--warden-navy);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--warden-navy);
+  --bs-btn-hover-border-color: var(--warden-navy);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--warden-navy);
+  --bs-btn-active-border-color: var(--warden-navy);
+  --bs-bt-focus-shadow-rgb: 31, 78, 121;
 }
 
 :focus-visible {
