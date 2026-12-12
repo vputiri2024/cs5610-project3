@@ -120,6 +120,12 @@ export default function IssueDetailPage() {
             <dt className="pt-3">Fix Notes</dt>
             <dd>{issue.fixNotes}</dd>
           </dl>
+          <button
+            className="btn btn-primary align-self-start"
+            onClick={() => navigate(-1)}
+          >
+            ← Back to Search Results
+          </button>
         </div>
         <div className="col-12 col-md">
           <p className="text-lg-center-start fw-bold upper fs-4">
