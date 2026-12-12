@@ -180,7 +180,7 @@ export default function IssueForm() {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-outline-secondary"
                 onClick={() => navigate(-1)}
               >
                 Cancel
