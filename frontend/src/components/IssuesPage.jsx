@@ -98,7 +98,7 @@ export default function IssuesPage() {
                   id="searchInput"
                   className="form-control"
                   type="search"
-                  placeholder="All"
+                  placeholder="All Titles"
                   aria-label="Search"
                   onChange={(e) => setSearchText(e.target.value)}
                   value={searchText}

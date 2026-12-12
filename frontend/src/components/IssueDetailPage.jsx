@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { apiGet } from "../lib/api.js";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import Button from "react-bootstrap/Button";
+import Modal from "react-bootstrap/Modal";
+import { Alert } from "react-bootstrap";
 
 export default function IssueDetailPage() {
   // fetch for single issue detail
@@ -14,6 +17,8 @@ export default function IssueDetailPage() {
   });
   const { id } = useParams();
   const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     async function loadIssue() {
@@ -50,8 +55,6 @@ export default function IssueDetailPage() {
   if (error) return <p>Error: {error}</p>;
 
   async function deleteIssue() {
-    if (!window.confirm("Are you sure you want to delete this issue?")) return;
-
     const res = await fetch(`/api/issues/${id}`, {
       method: "DELETE",
     });
@@ -77,6 +80,11 @@ export default function IssueDetailPage() {
     setNewUpdate({ note: "", outcome: "no-change" });
   }
 
+  const handleClose = () => {
+    setConfirming(false);
+    setDeleteError("");
+  };
+
   return (
     <>
       <section className="d-flex justify-content-between align-items-center">
@@ -85,14 +93,34 @@ export default function IssueDetailPage() {
           <Link to={`/issues/${id}/edit`} className="btn btn-outline-secondary">
             Edit
           </Link>
-          <button
-            id="cancel"
-            type="button"
-            className="btn btn-outline-danger"
-            onClick={deleteIssue}
+          <Button
+            variant="btn btn-outline-danger"
+            onClick={() => setConfirming(true)}
           >
             Delete
-          </button>
+          </Button>
+
+          <Modal show={confirming} onHide={handleClose} centered>
+            <Modal.Header closeButton>
+              <Modal.Title>Delete this issue?</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <p className="mb-0">This issue will be deleted.</p>
+              {deleteError && (
+                <Alert variant="danger" className="mt-3 mb-0">
+                  {deleteError}
+                </Alert>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="danger" onClick={deleteIssue}>
+                Delete
+              </Button>
+              <Button variant="outline-secondary" onClick={handleClose}>
+                Cancel
+              </Button>
+            </Modal.Footer>
+          </Modal>
         </div>
       </section>
       <div className="row g-4 pt-3">
@@ -128,10 +156,10 @@ export default function IssueDetailPage() {
           </button>
         </div>
         <div className="col-12 col-md">
-          <p className="text-lg-center-start fw-bold upper fs-4">
-            Investigation Log
-          </p>
           <div className="col-12 col-md card border-2 p-3 warden-surface">
+            <p className="text-lg-center-start fw-bold upper fs-4">
+              Investigation Log
+            </p>
             <div className="px-3">
               <form onSubmit={addUpdate}>
                 <label className="form-label">Status Updates</label>
@@ -165,20 +193,20 @@ export default function IssueDetailPage() {
                 </div>
               </form>
             </div>
+            <ul>
+              {updates.map((u) => (
+                <li key={u._id}>
+                  <div className="col-12 col-md card p-3 border-0 bg-transparent">
+                    <dl>
+                      <dd>{formatDate(u.createdAt)}</dd>
+                      <dd>{u.note}</dd>
+                      <dd>{u.outcome}</dd>
+                    </dl>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul>
-            {updates.map((u) => (
-              <li key={u._id}>
-                <div className="col-12 col-md card p-3 border-0 bg-transparent">
-                  <dl>
-                    <dd>{formatDate(u.createdAt)}</dd>
-                    <dd>{u.note}</dd>
-                    <dd>{u.outcome}</dd>
-                  </dl>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </>

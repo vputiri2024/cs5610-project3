@@ -81,7 +81,7 @@ h6,
   --bs-btn-active-color: #fff;
   --bs-btn-active-bg: var(--warden-navy);
   --bs-btn-active-border-color: var(--warden-navy);
-  --bs-bt-focus-shadow-rgb: 31, 78, 121;
+  --bs-btn-focus-shadow-rgb: 31, 78, 121;
 }
 
 .btn-outline-secondary {
