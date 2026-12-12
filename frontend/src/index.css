@@ -37,6 +37,24 @@ body {
   background-color: var(--warden-bg);
 }
 
+.btn-primary {
+  --bs-btn-bg: var(--warden-navy);
+  --bs-btn-border-color: var(--warden-navy);
+  --bs-btn-hover-bg: var(--warden-navy-dark);
+  --bs-btn-hover-border-color: var(--warden-navy-dark);
+  --bs-btn-active-bg: var(--warden-navy-dark);
+  --bs-btn-active-border-color: var(--warden-navy-dark);
+}
+
+.btn-secondary {
+  --bs-btn-bg: var(--warden-muted);
+  --bs-btn-border-color: var(--warden-muted);
+  --bs-btn-hover-bg: #4a525a;
+  --bs-btn-hover-border-color: #4a525a;
+  --bs-btn-active-bg: #4a525a;
+  --bs-btn-active-border-color: #4a525a;
+}
+
 :focus-visible {
   outline: 3px solid #1f4e79;
   outline-offset: 2px;
