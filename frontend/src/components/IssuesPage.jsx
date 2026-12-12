@@ -66,7 +66,7 @@ export default function IssuesPage() {
         </Link>
       </section>
       <br></br>
-      <section className="card border-2">
+      <section className="card border-2 warden-surface">
         <div className="card-body">
           {loading && <p>Loading...</p>}
           {error && <p>{error}</p>}

@@ -28,7 +28,7 @@ export default function MatchPage() {
         <h1>Match an Error</h1>
       </section>
       <div className="row g-4 pt-3">
-        <div className="col-12 col-md card border-2  text-bg-secondary p-3">
+        <div className="col-12 col-md card border-2 warden-surface p-3">
           <form onSubmit={fetchMatches}>
             <label htmlFor="exampleFormControlTextarea1" className="form-label">
               Error Message from CI Log

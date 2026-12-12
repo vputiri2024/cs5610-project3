@@ -19,6 +19,7 @@
   --warden-text: #1e2329;
   --warden-muted: #5c6670;
   --warden-bg: #f6f7f9;
+  --warden-surface: #e4eaef;
   --bs-primary: var(--warden-navy);
   --bs-primary-rgb: 31, 78, 121;
   --bs-body-color: var(--warden-text);
@@ -81,6 +82,19 @@ h6,
   --bs-btn-active-bg: var(--warden-navy);
   --bs-btn-active-border-color: var(--warden-navy);
   --bs-bt-focus-shadow-rgb: 31, 78, 121;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--warden-muted);
+  --bs-btn-border-color: var(--warden-muted);
+  --bs-btn-hover-bg: var(--warden-muted);
+  --bs-btn-hover-border-color: var(--warden-muted);
+  --bs-btn-active-bg: var(--warden-muted);
+  --bs-btn-active-border-color: var(--warden-muted);
+}
+
+.warden-surface {
+  background-color: var(--warden-surface);
 }
 
 :focus-visible {

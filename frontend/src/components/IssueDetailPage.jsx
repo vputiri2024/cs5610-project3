@@ -82,13 +82,13 @@ export default function IssueDetailPage() {
       <section className="d-flex justify-content-between align-items-center">
         <h1>{issue.title}</h1>
         <div className="d-flex gap-2">
-          <Link to={`/issues/${id}/edit`} className="btn btn-primary">
+          <Link to={`/issues/${id}/edit`} className="btn btn-outline-secondary">
             Edit
           </Link>
           <button
             id="cancel"
             type="button"
-            className="btn btn-danger"
+            className="btn btn-outline-danger"
             onClick={deleteIssue}
           >
             Delete
@@ -113,7 +113,7 @@ export default function IssueDetailPage() {
             </div>
             <dt>Error</dt>
             <div className="px-3">
-              <div className="col-12 card border-2 p-3 bg-secondary-subtle">
+              <div className="col-12 card border-2 p-3 warden-surface">
                 <dd>{issue.errorSnippet}</dd>
               </div>
             </div>
@@ -125,7 +125,7 @@ export default function IssueDetailPage() {
           <p className="text-lg-center-start fw-bold upper fs-4">
             Investigation Log
           </p>
-          <div className="col-12 col-md card border-2 p-3 bg-secondary-subtle">
+          <div className="col-12 col-md card border-2 p-3 warden-surface">
             <div className="px-3">
               <form onSubmit={addUpdate}>
                 <label className="form-label">Status Updates</label>
