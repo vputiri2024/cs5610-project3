@@ -23,7 +23,7 @@ export default function NavBar() {
   return (
     <Navbar
       expand="md"
-      bg="dark"
+      // bg="dark"
       data-bs-theme="dark"
       className="warden-nav"
       collapseOnSelect
