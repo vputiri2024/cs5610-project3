@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiGet } from "../lib/api.js";
 import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 export default function IssuesPage() {
   const [data, setData] = useState(null);
@@ -8,12 +9,22 @@ export default function IssuesPage() {
   const [error, setError] = useState(null);
 
   // Filter variables
-  const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
-  const [release, setRelease] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const status = searchParams.get("status") || "";
+  const category = searchParams.get("category") || "";
+  const release = searchParams.get("release") || "";
+  const page = Number(searchParams.get("page") || 1);
+
+  const [searchText, setSearchText] = useState(search);
+
+  function updateFilter(name, value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    if (name !== "page") next.delete("page");
+    setSearchParams(next);
+  }
 
   useEffect(() => {
     async function loadIssues() {
@@ -37,8 +48,7 @@ export default function IssuesPage() {
 
   function handleSearch(e) {
     e.preventDefault();
-    setSearch(searchText);
-    setPage(1);
+    updateFilter("search", searchText);
   }
 
   const first = data ? (data.page - 1) * data.pageSize + 1 : 0;
@@ -99,8 +109,8 @@ export default function IssuesPage() {
               <select
                 className="form-select"
                 onChange={(e) => {
-                  setCategory(e.target.value);
-                  setPage(1);
+                  updateFilter("category", e.target.value);
+                  // setPage(1);
                 }}
                 value={category}
               >
@@ -118,8 +128,8 @@ export default function IssuesPage() {
               <select
                 className="form-select"
                 onChange={(e) => {
-                  setStatus(e.target.value);
-                  setPage(1);
+                  updateFilter("status", e.target.value);
+                  // setPage(1);
                 }}
                 value={status}
               >
@@ -135,8 +145,8 @@ export default function IssuesPage() {
               <select
                 className="form-select"
                 onChange={(e) => {
-                  setRelease(e.target.value);
-                  setPage(1);
+                  updateFilter("release", e.target.value);
+                  // setPage(1);
                 }}
                 value={release}
               >
@@ -170,7 +180,7 @@ export default function IssuesPage() {
             type="button"
             className="btn btn-outline-secondary"
             disabled={page === 1}
-            onClick={() => setPage(page - 1)}
+            onClick={() => updateFilter("page", page - 1)}
           >
             Previous
           </button>
@@ -179,7 +189,7 @@ export default function IssuesPage() {
             type="button"
             className="btn btn-outline-secondary"
             disabled={!data || last >= data.total}
-            onClick={() => setPage(page + 1)}
+            onClick={() => updateFilter("page", page + 1)}
           >
             Next
           </button>
