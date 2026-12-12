@@ -67,6 +67,11 @@ export default function IssuesPage() {
       .replace(/,/g, "");
   }
 
+  function clearFilters() {
+    setSearchParams({});
+    setSearchText("");
+  }
+
   return (
     <>
       <section className="d-flex justify-content-between align-items-center">
@@ -87,13 +92,13 @@ export default function IssuesPage() {
             onSubmit={handleSearch}
           >
             <div className="col-12 col-lg-5">
-              <label className="form-label">Search</label>
+              <label className="form-label">Title</label>
               <div className="input-group">
                 <input
                   id="searchInput"
                   className="form-control"
                   type="search"
-                  placeholder="Search by title"
+                  placeholder="All"
                   aria-label="Search"
                   onChange={(e) => setSearchText(e.target.value)}
                   value={searchText}
@@ -159,6 +164,17 @@ export default function IssuesPage() {
                 <option value="v2.4.2">v2.4.2</option>
                 <option value="v3.1.0">v3.1.0</option>
               </select>
+            </div>
+
+            <div className="col-12 col-md-4 col-lg">
+              <label className="form-label"></label>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={clearFilters}
+              >
+                Clear Filters
+              </button>
             </div>
           </form>
         </div>
