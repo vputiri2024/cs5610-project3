@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Button, Container, Nav, Navbar } from "react-bootstrap";
 import useUser from "../context/useUser.js";
 import "./NavBar.css";
@@ -15,6 +15,9 @@ export default function NavBar() {
   const { user, logout } = useUser();
   const navigate = useNavigate();
 
+  const { pathname } = useLocation();
+  const activeKey = LINKS.find(([to]) => pathname.startsWith(to))?.[0];
+
   async function handleLogout() {
     await logout();
     navigate("/login");
@@ -23,7 +26,6 @@ export default function NavBar() {
   return (
     <Navbar
       expand="md"
-      // bg="dark"
       data-bs-theme="dark"
       className="warden-nav"
       collapseOnSelect
@@ -34,7 +36,7 @@ export default function NavBar() {
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="warden-nav-links" />
         <Navbar.Collapse id="warden-nav-links">
-          <Nav className="me-auto">
+          <Nav className="me-auto" activeKey={activeKey}>
             {LINKS.map(([to, label]) => (
               <Nav.Link key={to} as={NavLink} to={to} eventKey={to}>
                 {label}

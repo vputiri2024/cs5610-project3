@@ -40,7 +40,7 @@ export default function IssueForm() {
     if (!res.ok) return setError("The issue could not be saved.");
 
     const savedIssue = await res.json();
-    navigate(`/issues/${savedIssue._id}`);
+    navigate(`/issues/${savedIssue._id}`, { replace: true });
   }
 
   function handleChange(e) {

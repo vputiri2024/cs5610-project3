@@ -46,7 +46,7 @@ export default function RunsPage() {
     <>
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h1 className="mb-0">Runs</h1>
-        <Button as={Link} to="/runs/new" variant="primary">
+        <Button as={Link} to="/runs/new" variant="accent">
           + Log run
         </Button>
       </div>
