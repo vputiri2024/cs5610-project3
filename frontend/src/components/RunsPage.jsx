@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Alert, Button } from "react-bootstrap";
 import useApiGet from "../lib/useApiGet.js";
 import EmptyState from "./EmptyState.jsx";
+import PageHeader from "./PageHeader.jsx";
 import RunFilters from "./RunFilters.jsx";
 import RunTable from "./RunTable.jsx";
 
@@ -44,12 +45,14 @@ export default function RunsPage() {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="mb-0">Runs</h1>
-        <Button as={Link} to="/runs/new" variant="accent">
+      <PageHeader
+        title="Runs"
+        description="Every CI run you've logged. Filter the history, open a run to see which tests failed, or log a new one."
+      >
+        <Link to="/runs/new" className="btn btn-accent">
           + Log run
-        </Button>
-      </div>
+        </Link>
+      </PageHeader>
 
       <RunFilters filters={filters} onChange={update} onClear={clearFilters} />
 
@@ -96,9 +99,9 @@ export default function RunsPage() {
             <p>
               No runs yet. Log your first run to start tracking pipeline health.
             </p>
-            <Button as={Link} to="/runs/new" variant="primary">
+            <Link to="/runs/new" className="btn btn-primary">
               Log run
-            </Button>
+            </Link>
           </EmptyState>
         ))}
     </>

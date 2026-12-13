@@ -8,3 +8,17 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
+
+.test-history .test-history__name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  background-color: var(--bs-body-bg);
+  box-shadow: inset -1px 0 0 var(--bs-border-color);
+}
+
+.test-history thead .test-history__name {
+  z-index: 3;
+  background-color: var(--bs-light);
+}

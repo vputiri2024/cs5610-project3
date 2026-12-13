@@ -1,7 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Alert, Button, Card, Col, Form, Row } from "react-bootstrap";
 import { apiGet, apiPost, apiPut } from "../lib/api.js";
+import useApiGet from "../lib/useApiGet.js";
+import PageHeader from "./PageHeader.jsx";
 import TestResultsEditor from "./TestResultsEditor.jsx";
 
 const STATUSES = ["passed", "failed", "cancelled"];
@@ -10,6 +12,8 @@ const TEXT_FIELDS = [
   ["release", "Release"],
   ["branch", "Branch"],
 ];
+const PASSED_WITH_FAILURES =
+  "A passed run can't have failed tests. Set the status to failed or fix the test results.";
 
 // datetime-local inputs take "YYYY-MM-DDTHH:mm" in local time.
 function toLocalInput(value) {
@@ -39,43 +43,93 @@ function toForm(run = {}) {
   };
 }
 
+function saveWarnings(form) {
+  if (!form.tests.length) {
+    return [
+      "This run has no test results. Add the tests it ran, or save it without them if it stopped before any tests ran.",
+    ];
+  }
+  if (
+    form.status === "failed" &&
+    !form.tests.some((t) => t.status === "failed")
+  ) {
+    return [
+      "This run is marked failed, but none of its tests failed. That's only expected if the build failed outside the tests.",
+    ];
+  }
+  return [];
+}
+
 export default function RunForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const formId = useId();
-  const [form, setForm] = useState(toForm);
+  const [form, setFormState] = useState(toForm);
   const [json, setJson] = useState("");
-  const [jsonError, setJsonError] = useState("");
+  const [jsonMessage, setJsonMessage] = useState(null);
+  const [warnings, setWarnings] = useState([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const errorRef = useRef(null);
+  const warningRef = useRef(null);
+
+  const repo = form.repo.trim();
+  const { data: allOptions } = useApiGet("/api/runs/filters");
+  const knownRepo = Boolean(allOptions?.repos.includes(repo));
+  const { data: repoOptions } = useApiGet(
+    knownRepo && `/api/runs/filters?repo=${encodeURIComponent(repo)}`,
+  );
+  const scoped = knownRepo ? repoOptions : allOptions;
+  const suggestions = {
+    repo: allOptions?.repos ?? [],
+    release: scoped?.releases ?? [],
+    branch: scoped?.branches ?? [],
+  };
 
   useEffect(() => {
     if (!id) return;
     apiGet(`/api/runs/${id}`)
-      .then((run) => setForm(toForm(run)))
+      .then((run) => setFormState(toForm(run)))
       .catch((err) => setError(err.message));
   }, [id]);
 
+  useEffect(() => {
+    if (warnings.length) warningRef.current?.focus();
+  }, [warnings]);
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
+  function setForm(next) {
+    setFormState(next);
+    setWarnings([]);
+  }
   const setField = (event) =>
     setForm({ ...form, [event.target.name]: event.target.value });
 
   // Parsing stays in the browser; a bad paste leaves the form untouched.
-  function fillFromJson() {
+  function fillFromJson(text) {
     try {
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(text);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         throw new Error("expected an object");
       }
-      setForm(toForm(parsed));
-      setJsonError("");
+      setForm(toForm({ ...form, ...parsed }));
+      setJsonMessage({
+        ok: true,
+        text: "Filled the form from the JSON. Check the values below, then save.",
+      });
     } catch (err) {
-      setJsonError(`Invalid JSON: ${err.message}. Fix the JSON and try again.`);
+      setJsonMessage({
+        ok: false,
+        text: `Invalid JSON: ${err.message}. Fix the JSON and try again.`,
+      });
     }
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function save() {
     setError("");
+    setWarnings([]);
     setSaving(true);
     const body = {
       ...form,
@@ -97,38 +151,71 @@ export default function RunForm() {
     }
   }
 
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (
+      form.status === "passed" &&
+      form.tests.some((t) => t.status === "failed")
+    ) {
+      setError(PASSED_WITH_FAILURES);
+      return;
+    }
+    const found = saveWarnings(form);
+    if (found.length) setWarnings(found);
+    else save();
+  }
+
   return (
     <>
-      <h1 className="mb-3">{id ? "Edit run" : "Log run"}</h1>
+      <PageHeader
+        title={id ? "Edit run" : "Log run"}
+        description={
+          id
+            ? "Change this run's details or test results. Every run field is required."
+            : "Record a CI run and its test results. Paste the JSON summary from your CI tool, or fill in the form. Every run field is required."
+        }
+      />
 
-      {!id && (
-        <Card body className="mb-4">
-          <Form.Group controlId={`${formId}-json`}>
-            <Form.Label>Paste a JSON run summary (optional)</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={4}
-              className="font-monospace"
-              value={json}
-              onChange={(event) => setJson(event.target.value)}
-            />
-          </Form.Group>
-          <div className="d-flex flex-wrap align-items-center gap-3 mt-2">
-            <Button
-              variant="outline-secondary"
-              onClick={fillFromJson}
-              disabled={!json.trim()}
-            >
-              Fill form from JSON
-            </Button>
-            {jsonError && (
-              <span className="text-danger" role="alert">
-                {jsonError}
-              </span>
-            )}
-          </div>
-        </Card>
-      )}
+      <Card body className="mb-4">
+        <Form.Group controlId={`${formId}-json`}>
+          <Form.Label>
+            {id
+              ? "Paste a JSON run summary to replace these values (optional)"
+              : "Paste a JSON run summary (optional)"}
+          </Form.Label>
+          <Form.Control
+            as="textarea"
+            rows={4}
+            className="font-monospace"
+            value={json}
+            onChange={(event) => setJson(event.target.value)}
+            onPaste={(event) =>
+              fillFromJson(event.clipboardData.getData("text"))
+            }
+            aria-describedby={`${formId}-json-help`}
+          />
+          <Form.Text id={`${formId}-json-help`}>
+            Pasting fills in the form automatically.
+          </Form.Text>
+        </Form.Group>
+        <div className="d-flex flex-wrap align-items-center gap-3 mt-2">
+          <Button
+            variant="primary"
+            onClick={() => fillFromJson(json)}
+            disabled={!json.trim()}
+          >
+            Fill form from JSON
+          </Button>
+          <span
+            className={
+              jsonMessage?.ok ? "text-success-emphasis" : "text-danger"
+            }
+            role={jsonMessage?.ok ? "status" : "alert"}
+          >
+            {jsonMessage?.text}
+          </span>
+        </div>
+      </Card>
 
       <Form onSubmit={handleSubmit}>
         <Row className="g-3 mb-3">
@@ -144,8 +231,15 @@ export default function RunForm() {
                 name={name}
                 value={form[name]}
                 onChange={setField}
+                list={`${formId}-${name}-options`}
+                autoComplete="off"
                 required
               />
+              <datalist id={`${formId}-${name}-options`}>
+                {suggestions[name].map((value) => (
+                  <option key={value} value={value} />
+                ))}
+              </datalist>
             </Form.Group>
           ))}
         </Row>
@@ -192,14 +286,41 @@ export default function RunForm() {
           </Form.Group>
         </Row>
 
-        <h2 className="h5">Tests</h2>
         <TestResultsEditor
           tests={form.tests}
           onChange={(tests) => setForm({ ...form, tests })}
         />
 
+        {warnings.length > 0 && (
+          <Alert
+            variant="warning"
+            className="mt-3"
+            ref={warningRef}
+            tabIndex={-1}
+          >
+            <Alert.Heading as="h2" className="h6">
+              Check before saving
+            </Alert.Heading>
+            <ul>
+              {warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+            <div className="d-flex gap-2">
+              <Button variant="warning" onClick={save} disabled={saving}>
+                Save anyway
+              </Button>
+              <Button
+                variant="outline-secondary"
+                onClick={() => setWarnings([])}
+              >
+                Keep editing
+              </Button>
+            </div>
+          </Alert>
+        )}
         {error && (
-          <Alert variant="danger" className="mt-3">
+          <Alert variant="danger" className="mt-3" ref={errorRef} tabIndex={-1}>
             {error}
           </Alert>
         )}
@@ -207,13 +328,12 @@ export default function RunForm() {
           <Button type="submit" variant="primary" disabled={saving}>
             Save run
           </Button>
-          <Button
-            as={Link}
+          <Link
             to={id ? `/runs/${id}` : "/runs"}
-            variant="outline-secondary"
+            className="btn btn-outline-secondary"
           >
             Cancel
-          </Button>
+          </Link>
         </div>
       </Form>
     </>

@@ -37,11 +37,12 @@ export default function NavBar() {
         <Navbar.Toggle aria-controls="warden-nav-links" />
         <Navbar.Collapse id="warden-nav-links">
           <Nav className="me-auto" activeKey={activeKey}>
-            {LINKS.map(([to, label]) => (
-              <Nav.Link key={to} as={NavLink} to={to} eventKey={to}>
-                {label}
-              </Nav.Link>
-            ))}
+            {user &&
+              LINKS.map(([to, label]) => (
+                <Nav.Link key={to} as={NavLink} to={to} eventKey={to}>
+                  {label}
+                </Nav.Link>
+              ))}
           </Nav>
           <Nav className="warden-nav__user">
             {user ? (

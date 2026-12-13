@@ -1,8 +1,13 @@
-import { useState } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { Button, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import { formatDate, formatTime } from "../lib/format.js";
+import { groupBySuite } from "../lib/suites.js";
+import useSuiteToggles from "../lib/useSuiteToggles.js";
+import ScrollRegion from "./ScrollRegion.jsx";
+import StatusChip from "./StatusChip.jsx";
+import SuiteControls from "./SuiteControls.jsx";
+import SuiteToggleRow from "./SuiteToggleRow.jsx";
 import "./TestHistoryGrid.css";
 
 const CELLS = {
@@ -12,29 +17,48 @@ const CELLS = {
 };
 const NOT_RUN = ["·", "text-body-tertiary"];
 
-export default function TestHistoryGrid({ runs, tests }) {
-  const [showPassing, setShowPassing] = useState(false);
-  const failing = tests.filter((test) => test.results.includes("failed"));
-  const passingCount = tests.length - failing.length;
-  // Passing tests only collapse when there are failures to focus on.
-  const canCollapse = failing.length > 0 && passingCount > 0;
-  const rows = showPassing || !canCollapse ? tests : failing;
+const hasFailed = (test) =>
+  test.results.includes("failed") || Boolean(test.failingSince);
+const severity = (test) => (test.failingSince ? 2 : hasFailed(test) ? 1 : 0);
+
+function suiteSummary(tests) {
+  const failed = tests.filter(hasFailed).length;
+  if (!failed) return `${tests.length} tests, all passing`;
+  return `${failed} of ${tests.length} tests failed in these runs`;
+}
+
+export default function TestHistoryGrid({ runs, tests, from }) {
+  const suites = groupBySuite(tests, severity);
+  const toggles = useSuiteToggles(suites);
+  const columns = runs.length + 1;
 
   return (
     <>
-      <div className="border rounded bg-body shadow-sm">
-        <Table
-          responsive
-          className="test-history align-middle text-center mb-0"
-        >
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <p className="text-body-secondary mb-0">
+          Newest run first. Select a date to open that run.
+        </p>
+        {suites.length > 1 && (
+          <SuiteControls
+            onExpandAll={toggles.expandAll}
+            onCollapseAll={toggles.collapseAll}
+          />
+        )}
+      </div>
+      <ScrollRegion label="Test history">
+        <Table className="test-history align-middle text-center mb-0">
           <thead className="table-light">
             <tr>
-              <th scope="col" className="text-start">
+              <th scope="col" className="test-history__name text-start">
                 Test
               </th>
               {runs.map((run) => (
                 <th key={run._id} scope="col" className="text-nowrap fw-normal">
-                  <Link to={`/runs/${run._id}`} className="small">
+                  <Link
+                    to={`/runs/${run._id}`}
+                    state={{ from }}
+                    className="small"
+                  >
                     {formatDate(run.startedAt)}
                     <span className="d-block text-body-secondary">
                       {formatTime(run.startedAt)}
@@ -44,55 +68,62 @@ export default function TestHistoryGrid({ runs, tests }) {
               ))}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((test) => (
-              <tr key={test.name}>
-                <th scope="row" className="text-start fw-normal text-nowrap">
-                  {test.name}
-                </th>
-                {test.results.map((status, index) => {
-                  const [symbol, tone] = CELLS[status] ?? NOT_RUN;
-                  const label = status ?? "not run";
-                  return (
-                    <td key={index}>
-                      <span
-                        className={`test-history__cell ${tone}`}
-                        role="img"
-                        aria-label={label}
-                        title={label}
-                      >
-                        {symbol}
-                      </span>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-            {!rows.length && (
+          {suites.map(({ suite, tests: suiteTests, failing }) => (
+            <tbody key={suite}>
+              <SuiteToggleRow
+                suite={suite}
+                summary={suiteSummary(suiteTests)}
+                failing={failing}
+                expanded={toggles.isOpen(suite)}
+                onToggle={() => toggles.toggle(suite)}
+                colSpan={columns}
+              />
+              {toggles.isOpen(suite) &&
+                suiteTests.map((test) => (
+                  <tr key={test.name}>
+                    <th
+                      scope="row"
+                      className="test-history__name text-start fw-normal"
+                    >
+                      <span className="d-block">{test.test}</span>
+                      {test.failingSince && (
+                        <StatusChip status="failed">
+                          Failing since {formatDate(test.failingSince)}
+                        </StatusChip>
+                      )}
+                      {test.intermittent && (
+                        <StatusChip>Intermittent</StatusChip>
+                      )}
+                    </th>
+                    {test.results.map((status, index) => {
+                      const [symbol, tone] = CELLS[status] ?? NOT_RUN;
+                      const label = status ?? "not run";
+                      return (
+                        <td key={index}>
+                          <span
+                            className={`test-history__cell ${tone}`}
+                            role="img"
+                            aria-label={label}
+                            title={label}
+                          >
+                            {symbol}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+            </tbody>
+          ))}
+          {!suites.length && (
+            <tbody>
               <tr>
-                <td colSpan={runs.length + 1}>
-                  These runs have no test results.
-                </td>
+                <td colSpan={columns}>These runs have no test results.</td>
               </tr>
-            )}
-          </tbody>
+            </tbody>
+          )}
         </Table>
-      </div>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-        {canCollapse && (
-          <Button
-            variant="outline-secondary"
-            onClick={() => setShowPassing(!showPassing)}
-          >
-            {showPassing
-              ? "Hide passing tests"
-              : `Show passing tests (${passingCount})`}
-          </Button>
-        )}
-        <span className="text-body-secondary ms-auto">
-          Click a date to open that run
-        </span>
-      </div>
+      </ScrollRegion>
     </>
   );
 }
@@ -107,7 +138,12 @@ TestHistoryGrid.propTypes = {
   tests: PropTypes.arrayOf(
     PropTypes.shape({
       name: PropTypes.string.isRequired,
+      suite: PropTypes.string.isRequired,
+      test: PropTypes.string.isRequired,
       results: PropTypes.arrayOf(PropTypes.string).isRequired,
+      failingSince: PropTypes.string,
+      intermittent: PropTypes.bool.isRequired,
     }),
   ).isRequired,
+  from: PropTypes.string.isRequired,
 };

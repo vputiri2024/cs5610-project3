@@ -62,9 +62,9 @@ Then open http://localhost:3000.
 
 ## How to Use
 
-- **Runs:** log a CI run by filling in the form or pasting a JSON summary, then filter run history by repository, release, branch, status, or date, and open a run to see which tests failed.
-- **Dashboard:** pick a repository and a 7-day or 30-day range to see pass rate, build duration trends, and the flakiest tests.
-- **Releases:** pick a repository to compare its releases side by side, then open one to see each test's pass and fail history across runs.
+- **Runs:** log a CI run by pasting a JSON summary (the form fills in as you paste) or filling in the form, then filter run history by repository, release, branch, status, or date, with last 7 and 30 day shortcuts. Open a run to see its tests grouped by suite, failures first.
+- **Dashboard:** pick a repository and a 7-day or 30-day range to see pass rate, build duration trends, and the flakiest tests, with each test broken down by branch.
+- **Releases:** pick a repository to compare its releases side by side. A release with a test that has failed in nearly every run since a date is marked Regressed and shows that date, apart from flaky failures. Open one to see each test's pass and fail history, newest run first.
 - **Known issues:** record recurring CI problems, filter them, and add investigation updates as you work on them.
 - **Match an error:** paste an error message from a failed build to find known issues that match it.
 

@@ -3,6 +3,7 @@ import { getDb } from "../db/connection.js";
 import {
   buildHistory,
   dailyPassRate,
+  failureTrends,
   passRate,
 } from "../lib/releaseHistory.js";
 
@@ -11,54 +12,61 @@ const router = express.Router();
 const runs = () => getDb().collection("runs");
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 
-const failingTests = (run) =>
-  run.tests
-    .filter((test) => test.status === "failed")
-    .map((test) => `${test.suite} › ${test.name}`);
+const HISTORY_PROJECTION = {
+  release: 1,
+  status: 1,
+  startedAt: 1,
+  "tests.name": 1,
+  "tests.suite": 1,
+  "tests.status": 1,
+};
+
+function summarize(list) {
+  const finished = list.filter((run) => run.status !== "cancelled");
+  const passed = finished.filter((run) => run.status === "passed").length;
+  return {
+    passRate: passRate(passed, finished.length),
+    totalRuns: list.length,
+  };
+}
 
 router.get("/", async (req, res) => {
   const repo = text(req.query.repo);
   if (!repo) return res.status(400).json({ error: "Choose a repository." });
 
-  const groups = await runs()
-    .aggregate([
-      { $match: { userId: req.user._id, repo } },
-      { $sort: { startedAt: -1 } },
-      {
-        $group: {
-          _id: "$release",
-          totalRuns: { $sum: 1 },
-          passed: { $sum: { $cond: [{ $eq: ["$status", "passed"] }, 1, 0] } },
-          finished: {
-            $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 0, 1] },
-          },
-          latestRun: {
-            $first: {
-              _id: "$_id",
-              status: "$status",
-              startedAt: "$startedAt",
-              tests: "$tests",
-            },
-          },
-        },
-      },
-      { $sort: { "latestRun.startedAt": -1 } },
-    ])
+  const list = await runs()
+    .find({ userId: req.user._id, repo }, { projection: HISTORY_PROJECTION })
+    .sort({ startedAt: 1 })
     .toArray();
 
-  res.json(
-    groups.map(({ _id, totalRuns, passed, finished, latestRun }) => ({
-      release: _id,
-      passRate: passRate(passed, finished),
-      totalRuns,
+  const byRelease = new Map();
+  for (const run of list) {
+    if (!byRelease.has(run.release)) byRelease.set(run.release, []);
+    byRelease.get(run.release).push(run);
+  }
+
+  const releases = [...byRelease].map(([release, history]) => {
+    const latest = history.at(-1);
+    const { regressions, intermittent } = failureTrends(history);
+    return {
+      release,
+      ...summarize(history),
       latestRun: {
-        _id: latestRun._id,
-        status: latestRun.status,
-        startedAt: latestRun.startedAt,
+        _id: latest._id,
+        status: latest.status,
+        startedAt: latest.startedAt,
       },
-      failingTests: failingTests(latestRun),
-    })),
+      regressions,
+      intermittent,
+    };
+  });
+
+  releases.sort(
+    (a, b) =>
+      (b.regressions.length > 0) - (a.regressions.length > 0) ||
+      b.latestRun.startedAt - a.latestRun.startedAt,
   );
+  res.json(releases);
 });
 
 // Release names contain dots, so they come in as query parameters.
@@ -72,15 +80,7 @@ router.get("/detail", async (req, res) => {
   const list = await runs()
     .find(
       { userId: req.user._id, repo, release },
-      {
-        projection: {
-          status: 1,
-          startedAt: 1,
-          "tests.name": 1,
-          "tests.suite": 1,
-          "tests.status": 1,
-        },
-      },
+      { projection: HISTORY_PROJECTION },
     )
     .sort({ startedAt: 1 })
     .toArray();
@@ -88,16 +88,16 @@ router.get("/detail", async (req, res) => {
     return res.status(404).json({ error: "Release not found." });
   }
 
-  const finished = list.filter((run) => run.status !== "cancelled");
-  const passed = finished.filter((run) => run.status === "passed").length;
+  const { regressions, intermittent } = failureTrends(list);
   res.json({
     repo,
     release,
-    passRate: passRate(passed, finished.length),
-    totalRuns: list.length,
+    ...summarize(list),
     firstRunAt: list[0].startedAt,
     lastRunAt: list.at(-1).startedAt,
     daily: dailyPassRate(list),
+    regressions,
+    intermittent,
     ...buildHistory(list),
   });
 });

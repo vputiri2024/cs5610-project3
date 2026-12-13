@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import PropTypes from "prop-types";
 import { Alert, Button, Card, Form } from "react-bootstrap";
+import usePageTitle from "../lib/usePageTitle.js";
 import "./AuthForm.css";
 
 export default function AuthForm({
@@ -10,6 +11,7 @@ export default function AuthForm({
   showConfirmPassword = false,
   footer = null,
 }) {
+  usePageTitle(title);
   const id = useId();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

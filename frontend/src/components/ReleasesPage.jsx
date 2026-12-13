@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, Col, Row } from "react-bootstrap";
 import useApiGet from "../lib/useApiGet.js";
 import EmptyState from "./EmptyState.jsx";
+import PageHeader from "./PageHeader.jsx";
 import ReleaseCard from "./ReleaseCard.jsx";
 import RepoSelect from "./RepoSelect.jsx";
 
@@ -19,8 +20,10 @@ export default function ReleasesPage() {
 
   return (
     <>
-      <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-        <h1 className="mb-0 me-auto">Releases</h1>
+      <PageHeader
+        title="Releases"
+        description="Compare a repository's releases. A release whose test has failed in nearly every run since a date is marked Regressed and listed first."
+      >
         {repos.length > 0 && (
           <RepoSelect
             repos={repos}
@@ -28,7 +31,7 @@ export default function ReleasesPage() {
             onChange={(next) => setSearchParams({ repo: next })}
           />
         )}
-      </div>
+      </PageHeader>
 
       {(optionsError || error) && (
         <Alert variant="danger">{(optionsError || error).message}</Alert>

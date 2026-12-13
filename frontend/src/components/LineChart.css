@@ -3,3 +3,12 @@
   position: relative;
   height: 220px;
 }
+
+.line-chart__values {
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.line-chart__collapsible > summary {
+  cursor: pointer;
+}

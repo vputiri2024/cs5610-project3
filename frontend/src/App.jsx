@@ -36,8 +36,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <UserProvider>
+        <a href="#main" className="skip-link visually-hidden-focusable">
+          Skip to main content
+        </a>
         <NavBar />
-        <main className="page">
+        <main className="page" id="main" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<LoginPage />} />

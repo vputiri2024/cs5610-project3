@@ -1,10 +1,11 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Alert, Button, ButtonGroup, Col, Row } from "react-bootstrap";
 import { formatDuration, formatPercent } from "../lib/format.js";
 import useApiGet from "../lib/useApiGet.js";
 import DurationChart from "./DurationChart.jsx";
 import EmptyState from "./EmptyState.jsx";
 import FlakyTestsTable from "./FlakyTestsTable.jsx";
+import PageHeader from "./PageHeader.jsx";
 import PassRateChart from "./PassRateChart.jsx";
 import RepoSelect from "./RepoSelect.jsx";
 import StatCard from "./StatCard.jsx";
@@ -28,8 +29,10 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-        <h1 className="mb-0 me-auto">Pipeline health</h1>
+      <PageHeader
+        title="Pipeline health"
+        description="How one repository's CI builds are doing: pass rate, build time, and which tests are flaky."
+      >
         {repos.length > 0 && (
           <RepoSelect
             repos={repos}
@@ -50,14 +53,17 @@ export default function DashboardPage() {
             </Button>
           ))}
         </ButtonGroup>
-      </div>
+      </PageHeader>
 
       {(optionsError || error) && (
         <Alert variant="danger">{(optionsError || error).message}</Alert>
       )}
       {options && !repos.length && (
         <EmptyState>
-          <p className="mb-0">No runs yet. Log a run to see pipeline health.</p>
+          <p>No runs yet. Log a run to see pipeline health.</p>
+          <Link to="/runs/new" className="btn btn-primary">
+            Log run
+          </Link>
         </EmptyState>
       )}
       {loading && !data && <p role="status">Loading dashboard…</p>}

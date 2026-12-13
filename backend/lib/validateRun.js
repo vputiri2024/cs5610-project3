@@ -70,6 +70,13 @@ export function validateRun(body = {}) {
     if (error) return { error };
     tests.push(test);
   }
+  // A failed run with no failed tests is allowed: the build itself can fail.
+  if (body.status === "passed" && tests.some((t) => t.status === "failed")) {
+    return {
+      error:
+        "A passed run can't have failed tests. Set the status to failed or fix the test results.",
+    };
+  }
 
   return {
     run: {

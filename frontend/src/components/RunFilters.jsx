@@ -1,8 +1,19 @@
 import PropTypes from "prop-types";
-import { Button, Card, Col, Form, Row } from "react-bootstrap";
+import { Button, ButtonGroup, Card, Col, Form, Row } from "react-bootstrap";
 import useApiGet from "../lib/useApiGet.js";
 
 const STATUSES = ["passed", "failed", "cancelled"];
+const PRESETS = [
+  [7, "Last 7 days"],
+  [30, "Last 30 days"],
+];
+
+function startOfRange(days) {
+  const date = new Date();
+  date.setDate(date.getDate() - (days - 1));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 export default function RunFilters({ filters, onChange, onClear }) {
   const repoQuery = filters.repo
@@ -71,12 +82,34 @@ export default function RunFilters({ filters, onChange, onClear }) {
               </Form.Label>
             </Form.Group>
           ))}
-          <Col xs="auto" className="mb-1">
-            <Button variant="outline-secondary" size="sm" onClick={onClear}>
-              Clear filters
-            </Button>
-          </Col>
         </Row>
+        <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
+          <ButtonGroup size="sm" aria-label="Date range">
+            {PRESETS.map(([days, label]) => {
+              const from = startOfRange(days);
+              const active = filters.from === from && !filters.to;
+              return (
+                <Button
+                  key={days}
+                  variant="outline-primary"
+                  active={active}
+                  aria-pressed={active}
+                  onClick={() => onChange({ ...filters, from, to: "" })}
+                >
+                  {label}
+                </Button>
+              );
+            })}
+          </ButtonGroup>
+          <Button
+            variant="outline-secondary"
+            size="sm"
+            className="ms-auto"
+            onClick={onClear}
+          >
+            Clear filters
+          </Button>
+        </div>
       </Form>
     </Card>
   );

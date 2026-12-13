@@ -6,11 +6,11 @@ export default function RegisterPage() {
   const { user, register } = useUser();
   const navigate = useNavigate();
 
-  if (user) return <Navigate to="/runs" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   async function handleRegister(username, password) {
     await register(username, password);
-    navigate("/runs", { replace: true });
+    navigate("/dashboard", { replace: true });
   }
 
   return (

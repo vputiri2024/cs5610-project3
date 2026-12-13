@@ -36,6 +36,7 @@
   --bs-link-hover-color-rgb: 22, 55, 85;
   --bs-body-font-family: "IBM Plex Sans", system-ui, sans-serif;
   --bs-font-monospace: "IBM Plex Mono", ui-monospace, monospace;
+  --bs-code-color: #a01e57;
 }
 
 body {
@@ -68,6 +69,8 @@ h6,
   --bs-btn-hover-border-color: var(--warden-navy-dark);
   --bs-btn-active-bg: var(--warden-navy-dark);
   --bs-btn-active-border-color: var(--warden-navy-dark);
+  --bs-btn-disabled-bg: var(--warden-navy);
+  --bs-btn-disabled-border-color: var(--warden-navy);
 }
 
 .btn-secondary {
@@ -142,4 +145,38 @@ h6,
 :focus-visible {
   outline: 3px solid #1f4e79;
   outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 3px solid var(--warden-navy);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.btn:focus-visible:not(:hover):not(.active) {
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background-color: #fff;
+  color: var(--warden-navy-dark);
+  font-weight: 600;
+}
+
+.page:focus {
+  outline: none;
 }

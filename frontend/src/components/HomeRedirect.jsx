@@ -5,5 +5,5 @@ export default function HomeRedirect() {
   const { user, loading } = useUser();
 
   if (loading) return <p>Loading…</p>;
-  return <Navigate to={user ? "/runs" : "/login"} replace />;
+  return <Navigate to={user ? "/dashboard" : "/login"} replace />;
 }

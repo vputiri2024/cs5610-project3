@@ -1,34 +1,39 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Alert, Button, Modal, Table } from "react-bootstrap";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Alert, Button, Modal } from "react-bootstrap";
 import { apiDelete } from "../lib/api.js";
-import { formatDateTime, formatDuration, formatMs } from "../lib/format.js";
+import { formatDateTime, formatDuration } from "../lib/format.js";
 import useApiGet from "../lib/useApiGet.js";
+import PageHeader from "./PageHeader.jsx";
+import RunTestsTable from "./RunTestsTable.jsx";
 import StatusChip from "./StatusChip.jsx";
-import "./RunDetailPage.css";
 
-const STATUS_ORDER = { failed: 0, skipped: 1, passed: 2 };
+function backTarget(from) {
+  if (from?.startsWith("/releases/detail")) return [from, "release"];
+  if (from?.startsWith("/releases")) return [from, "releases"];
+  return [from?.startsWith("/runs") ? from : "/runs", "runs"];
+}
 
 export default function RunDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: run, error, loading } = useApiGet(`/api/runs/${id}`);
   const [confirming, setConfirming] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [backTo, backLabel] = backTarget(location.state?.from);
+  const back = <Link to={backTo}>← Back to {backLabel}</Link>;
 
   if (loading) return <p role="status">Loading run…</p>;
   if (error) {
     return (
       <>
         <Alert variant="danger">{error.message}</Alert>
-        <Link to="/runs">Back to Runs</Link>
+        {back}
       </>
     );
   }
 
-  const tests = [...run.tests].sort(
-    (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status],
-  );
   const count = (status) =>
     run.tests.filter((test) => test.status === status).length;
 
@@ -43,22 +48,19 @@ export default function RunDetailPage() {
 
   return (
     <>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <div className="d-flex align-items-center gap-3">
-          <h1 className="mb-0">
-            {run.repo} · {run.release}
-          </h1>
-          <StatusChip status={run.status} />
-        </div>
-        <div className="d-flex gap-2">
-          <Button as={Link} to={`/runs/${id}/edit`} variant="outline-secondary">
-            Edit
-          </Button>
-          <Button variant="outline-danger" onClick={() => setConfirming(true)}>
-            Delete
-          </Button>
-        </div>
-      </div>
+      <p className="mb-2">{back}</p>
+      <PageHeader
+        title={`${run.repo} · ${run.release}`}
+        meta={<StatusChip status={run.status} />}
+        description="This run's test results, grouped by suite with failures first."
+      >
+        <Link to={`/runs/${id}/edit`} className="btn btn-outline-secondary">
+          Edit
+        </Link>
+        <Button variant="outline-danger" onClick={() => setConfirming(true)}>
+          Delete
+        </Button>
+      </PageHeader>
       <p>
         Branch {run.branch} · commit <code>{run.commitSha}</code> · started{" "}
         {formatDateTime(run.startedAt)} · {formatDuration(run.durationSec)}
@@ -71,39 +73,8 @@ export default function RunDetailPage() {
         ))}
       </div>
 
-      {tests.length ? (
-        <div className="border rounded bg-body shadow-sm">
-          <Table responsive className="align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th scope="col">Status</th>
-                <th scope="col">Suite</th>
-                <th scope="col">Test</th>
-                <th scope="col">Duration</th>
-                <th scope="col">Error message</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tests.map((test, index) => (
-                <tr key={index}>
-                  <td>
-                    <StatusChip status={test.status} />
-                  </td>
-                  <td className="text-nowrap">{test.suite}</td>
-                  <td className="text-nowrap">{test.name}</td>
-                  <td>{formatMs(test.durationMs)}</td>
-                  <td>
-                    {test.errorMessage && (
-                      <pre className="run-error bg-danger-subtle text-danger-emphasis rounded mb-0">
-                        {test.errorMessage}
-                      </pre>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+      {run.tests.length ? (
+        <RunTestsTable tests={run.tests} />
       ) : (
         <p>This run has no test results.</p>
       )}

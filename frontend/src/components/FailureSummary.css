@@ -1,0 +1,16 @@
+.failure-summary {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.failure-summary__regressions {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--warden-red);
+  border-radius: 0.25rem;
+  background-color: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+
+.failure-summary__name {
+  overflow-wrap: anywhere;
+}

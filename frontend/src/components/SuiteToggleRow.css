@@ -1,0 +1,33 @@
+.suite-row th {
+  padding: 0;
+  background-color: var(--warden-navy-light);
+  border-left: 4px solid transparent;
+}
+
+.suite-row--failing th {
+  border-left-color: var(--warden-red);
+}
+
+.suite-row__toggle {
+  position: sticky;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--warden-text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.suite-row__chevron {
+  width: 1ch;
+}
+
+.suite-row__summary {
+  color: var(--warden-muted);
+  font-weight: 400;
+  font-size: 0.875rem;
+}

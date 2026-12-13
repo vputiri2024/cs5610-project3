@@ -9,7 +9,7 @@ export default function LoginPage() {
 
   // Send the user back to the page that asked them to log in.
   const from = location.state?.from;
-  const target = from ? `${from.pathname}${from.search ?? ""}` : "/runs";
+  const target = from ? `${from.pathname}${from.search ?? ""}` : "/dashboard";
 
   if (user) return <Navigate to={target} replace />;
 
