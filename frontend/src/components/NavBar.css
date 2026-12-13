@@ -14,7 +14,7 @@
   background-color: var(--warden-navy-dark);
 }
 
-.warden-nav-nav :focus-visible {
+.warden-nav :focus-visible {
   outline-color: #fff;
 }
 
