@@ -84,7 +84,11 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="repository"
                   className="form-control"
+                  aria-describedby="repoHelp"
                 />
+                <div id="repoHelp" className="form-text">
+                  The project where the failure occurred, e.g. billing-api
+                </div>
               </div>
               <div className="col">
                 <label htmlFor="release" className="form-label">
@@ -97,7 +101,12 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="release"
                   className="form-control"
+                  aria-describedby="releaseHelp"
                 />
+                <div id="releaseHelp" className="form-text">
+                  Versions where a failure is seen, separated by commas, e.g.
+                  v2.4.1, v2.4.2
+                </div>
               </div>
             </div>
             <div className="row py-3">
@@ -112,7 +121,12 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="testOrJob"
                   className="form-control"
+                  aria-describedby="testOrJobHelp"
                 />
+                <div id="testOrJobHelp" className="form-text">
+                  The failing test of CI job name, e.g. invoice.test or
+                  build-and-test
+                </div>
               </div>
               <div className="col">
                 <label htmlFor="category" className="form-label">
