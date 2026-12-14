@@ -92,14 +92,15 @@ export default function IssuesPage() {
             onSubmit={handleSearch}
           >
             <div className="col-12 col-lg-5">
-              <label className="form-label">Title</label>
+              <label htmlFor="title" className="form-label">
+                Title
+              </label>
               <div className="input-group">
                 <input
-                  id="searchInput"
+                  id="title"
                   className="form-control"
                   type="search"
                   placeholder="All Titles"
-                  aria-label="Search"
                   onChange={(e) => setSearchText(e.target.value)}
                   value={searchText}
                 />
@@ -110,13 +111,13 @@ export default function IssuesPage() {
             </div>
 
             <div className="col-12 col-md-4 col-lg">
-              <label className="form-label">Category</label>
+              <label htmlFor="category" className="form-label">
+                Category
+              </label>
               <select
+                id="category"
                 className="form-select"
-                onChange={(e) => {
-                  updateFilter("category", e.target.value);
-                  // setPage(1);
-                }}
+                onChange={(e) => updateFilter("category", e.target.value)}
                 value={category}
               >
                 <option value="">All</option>
@@ -129,13 +130,13 @@ export default function IssuesPage() {
             </div>
 
             <div className="col-12 col-md-4 col-lg">
-              <label className="form-label">Status</label>
+              <label htmlFor="status" className="form-label">
+                Status
+              </label>
               <select
+                id="status"
                 className="form-select"
-                onChange={(e) => {
-                  updateFilter("status", e.target.value);
-                  // setPage(1);
-                }}
+                onChange={(e) => updateFilter("status", e.target.value)}
                 value={status}
               >
                 <option value="">All</option>
@@ -146,13 +147,13 @@ export default function IssuesPage() {
             </div>
 
             <div className="col-12 col-md-4 col-lg">
-              <label className="form-label">Affected Release</label>
+              <label htmlFor="release" className="form-label">
+                Affected Release
+              </label>
               <select
+                id="release"
                 className="form-select"
-                onChange={(e) => {
-                  updateFilter("release", e.target.value);
-                  // setPage(1);
-                }}
+                onChange={(e) => updateFilter("release", e.target.value)}
                 value={release}
               >
                 <option value="">All</option>

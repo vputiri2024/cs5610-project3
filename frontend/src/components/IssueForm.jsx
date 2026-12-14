@@ -64,7 +64,9 @@ export default function IssueForm() {
           >
             <div className="row py-2">
               <div className="col-4">
-                <label className="form-label">Title</label>
+                <label htmlFor="title" className="form-label">
+                  Title
+                </label>
                 <input
                   type="text"
                   name="title"
@@ -72,39 +74,42 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="title"
                   className="form-control"
-                  aria-label="Title"
                 />
               </div>
             </div>
             <div className="row py-3">
               <div className="col">
-                <label className="form-label">Repository</label>
+                <label htmlFor="repository" className="form-label">
+                  Repository
+                </label>
                 <input
                   type="text"
                   name="repo"
                   value={issue.repo}
                   onChange={handleChange}
-                  id="repo"
+                  id="repository"
                   className="form-control"
-                  aria-label="Repository"
                 />
               </div>
               <div className="col">
-                <label className="form-label">Affected Releases</label>
+                <label htmlFor="release" className="form-label">
+                  Affected Releases
+                </label>
                 <input
                   type="text"
                   name="affectedReleases"
                   value={issue.affectedReleases}
                   onChange={handleChange}
-                  id="affectedReleases"
+                  id="release"
                   className="form-control"
-                  aria-label="Affected Releases"
                 />
               </div>
             </div>
             <div className="row py-3">
               <div className="col">
-                <label className="form-label">Test or Job</label>
+                <label htmlFor="testOrJob" className="form-label">
+                  Test or Job
+                </label>
                 <input
                   type="text"
                   name="testOrJob"
@@ -112,11 +117,12 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="testOrJob"
                   className="form-control"
-                  aria-label="Test or Job"
                 />
               </div>
               <div className="col">
-                <label className="form-label">Category</label>
+                <label htmlFor="category" className="form-label">
+                  Category
+                </label>
                 <input
                   type="text"
                   name="category"
@@ -124,11 +130,12 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="category"
                   className="form-control"
-                  aria-label="Category"
                 />
               </div>
               <div className="col">
-                <label className="form-label">Status</label>
+                <label htmlFor="status" className="form-label">
+                  Status
+                </label>
                 <input
                   type="text"
                   name="status"
@@ -136,32 +143,25 @@ export default function IssueForm() {
                   onChange={handleChange}
                   id="status"
                   className="form-control"
-                  aria-label="Status"
                 />
               </div>
             </div>
             <div className="row">
               <div className="mb-3">
-                <label
-                  htmlFor="exampleFormControlTextarea1"
-                  className="form-label"
-                >
+                <label htmlFor="error" className="form-label">
                   Error
                 </label>
                 <textarea
                   name="errorSnippet"
                   value={issue.errorSnippet}
                   onChange={handleChange}
-                  id="errorSnippet"
+                  id="error"
                   className="form-control"
                   rows="3"
                 ></textarea>
               </div>
               <div className="mb-3">
-                <label
-                  htmlFor="exampleFormControlTextarea1"
-                  className="form-label"
-                >
+                <label htmlFor="fixNotes" className="form-label">
                   Fix Notes
                 </label>
                 <textarea
