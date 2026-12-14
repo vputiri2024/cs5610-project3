@@ -56,12 +56,7 @@ export default function IssueForm() {
 
       <section className="card border-2">
         <div className="card-body">
-          <form
-            id="packageForm"
-            className="needs-validation"
-            noValidate
-            onSubmit={submitForm}
-          >
+          <form className="needs-validation" noValidate onSubmit={submitForm}>
             <div className="row py-2">
               <div className="col-4">
                 <label htmlFor="title" className="form-label">
@@ -175,12 +170,12 @@ export default function IssueForm() {
               </div>
             </div>
             <div className="d-flex flex-wrap gap-2">
-              <button id="create" type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary">
                 Save
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-outline-secondary"
                 onClick={() => navigate(-1)}
               >
                 Cancel

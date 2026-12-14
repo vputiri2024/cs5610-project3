@@ -30,7 +30,7 @@ export default function MatchPage() {
       <div className="row g-4 pt-3">
         <div className="col-12 col-md card border-2 warden-surface p-3">
           <form onSubmit={fetchMatches}>
-            <label htmlFor="exampleFormControlTextarea1" className="form-label">
+            <label htmlFor="searchInput" className="form-label">
               Error Message from CI Log
             </label>
             <textarea
@@ -39,7 +39,6 @@ export default function MatchPage() {
               rows="6"
               placeholder="Insert error message"
               id="searchInput"
-              aria-label="Search"
               value={errorText}
               onChange={(e) => setErrorText(e.target.value)}
             ></textarea>
@@ -60,7 +59,7 @@ export default function MatchPage() {
           </form>
         </div>
         <div className="col-12 col-md">
-          <p>Matches</p>
+          <h2>Matches</h2>
           <div id="matches" className="card p-1 py-4">
             {error && <p>{error}</p>}
             {results?.length > 0 ? (

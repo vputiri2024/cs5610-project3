@@ -125,7 +125,7 @@ export default function IssueDetailPage() {
       </section>
       <div className="row g-4 pt-3">
         <div className="col-12 col-md card border-2 p-3 align-self-start">
-          <p className="text-lg-center-start fw-bold upper fs-4">Details</p>
+          <h2 className="text-lg-center-start fw-bold upper fs-4">Details</h2>
           <dl className="row">
             <div className="col-6">
               <dt>Repository</dt>
@@ -140,11 +140,9 @@ export default function IssueDetailPage() {
               <dd>{issue.category}</dd>
             </div>
             <dt>Error</dt>
-            <div className="px-3">
-              <div className="col-12 card border-2 p-3 warden-surface">
-                <dd>{issue.errorSnippet}</dd>
-              </div>
-            </div>
+            <dd className="card border-2 p-3 warden-surface">
+              {issue.errorSnippet}
+            </dd>
             <dt className="pt-3">Fix Notes</dt>
             <dd>{issue.fixNotes}</dd>
           </dl>
@@ -157,12 +155,14 @@ export default function IssueDetailPage() {
         </div>
         <div className="col-12 col-md">
           <div className="col-12 col-md card border-2 p-3 warden-surface">
-            <p className="text-lg-center-start fw-bold upper fs-4">
+            <h2 className="text-lg-center-start fw-bold upper fs-4">
               Investigation Log
-            </p>
+            </h2>
             <div className="px-3">
               <form onSubmit={addUpdate}>
-                <label className="form-label">Status Updates</label>
+                <label htmlFor="note" className="form-label">
+                  Status Updates
+                </label>
                 <textarea
                   id="note"
                   name="note"
@@ -172,7 +172,9 @@ export default function IssueDetailPage() {
                   onChange={handleUpdateChange}
                 />
 
-                <label className="form-label">Outcome</label>
+                <label htmlFor="outcome" className="form-label">
+                  Outcome
+                </label>
                 <select
                   id="outcome"
                   name="outcome"
@@ -197,11 +199,11 @@ export default function IssueDetailPage() {
               {updates.map((u) => (
                 <li key={u._id}>
                   <div className="col-12 col-md card p-3 border-0 bg-transparent">
-                    <dl>
-                      <dd>{formatDate(u.createdAt)}</dd>
-                      <dd>{u.note}</dd>
-                      <dd>{u.outcome}</dd>
-                    </dl>
+                    <p className="small text-body-secondary mb-1">
+                      {formatDate(u.createdAt)}
+                    </p>
+                    <p className="mb-1">{u.note}</p>
+                    <p className="mb-0">{u.outcome}</p>
                   </div>
                 </li>
               ))}
