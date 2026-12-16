@@ -27,8 +27,14 @@ for (const name of ["SESSION_SECRET", "MONGO_URI"]) {
 }
 const isProduction = process.env.NODE_ENV === "production";
 
-const db = await connectToDb();
-await initCollections(db);
+try {
+  const db = await connectToDb();
+  await initCollections(db);
+} catch (error) {
+  console.error(`Could not connect to MongoDB: ${error.message}`);
+  console.error("Check MONGO_URI and that the database is running (npm run db:up).");
+  process.exit(1);
+}
 
 const app = express();
 
